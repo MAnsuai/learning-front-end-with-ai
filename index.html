@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard CRUD - Kelompok 6</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-database"></i>
+             Sistem sekolah
+        </div>
+        <button class="menu-toggle" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="profile">
+            <div class="profile-avatar">K6</div>
+            <span>Kelompok 6</span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <ul class="sidebar-menu">
+                <li>
+                    <a href="#" class="active" onclick="showPage('beranda')">
+                        <i class="fas fa-home"></i>
+                        Beranda
+                    </a>
+                </li>
+                <li class="dropdown">
+                    <a href="#" onclick="toggleDropdown(this)">
+                        <i class="fas fa-database"></i>
+                        Data
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="#" onclick="showPage('siswa')"><i class="fas fa-user-graduate"></i> Siswa</a></li>
+                        <li><a href="#" onclick="showPage('kelas')"><i class="fas fa-chalkboard"></i> Kelas</a></li>
+                        <li><a href="#" onclick="showPage('jurusan')"><i class="fas fa-graduation-cap"></i> Jurusan</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="#" onclick="showPage('laporan')">
+                        <i class="fas fa-chart-bar"></i>
+                        Laporan
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Beranda Page -->
+            <div id="beranda" class="page-content active">
+                <div class="welcome-section">
+                    <h1>Dashboard Sekolah</h1>
+                    <p>Sistem manajemen data sekolah yang komprehensif dengan visualisasi data real-time.</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <i class="fas fa-user-graduate"></i>
+                        <h3>100</h3>
+                        <p>Total Siswa</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-chalkboard"></i>
+                        <h3>15</h3>
+                        <p>Total Kelas</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-graduation-cap"></i>
+                        <h3>5</h3>
+                        <p>Total Jurusan</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>98%</h3>
+                        <p>Tingkat Kehadiran</p>
+                    </div>
+                </div>
+
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <h3 class="chart-title">Jumlah Siswa per Jurusan</h3>
+                        <div class="chart-container">
+                            <canvas id="studentsChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3 class="chart-title">Distribusi Tingkat Kelas</h3>
+                        <div class="chart-container">
+                            <canvas id="classChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Siswa Page -->
+            <div id="siswa" class="page-content">
+                <div class="table-container">
+                    <div class="table-header">
+                        <h2 class="table-title">Data Siswa</h2>
+                        <div class="table-controls">
+                            <input type="text" class="search-box" placeholder="Cari siswa..." id="searchInput" onkeyup="searchStudents()">
+                            <button class="btn-primary" onclick="addStudent()">
+                                <i class="fas fa-plus"></i>
+                                Tambah Siswa
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Nama</th>
+                                    <th>Kelas</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentsTableBody">
+                                <!-- Data akan diisi oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="pagination" id="pagination">
+                        <!-- Pagination akan diisi oleh JavaScript -->
+                    </div>
+                    
+                    <div class="table-info" id="tableInfo">
+                        <!-- Info tabel akan diisi oleh JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kelas Page -->
+            <div id="kelas" class="page-content">
+                <div class="table-container">
+                    <div class="table-header">
+                        <h2 class="table-title">Data Kelas</h2>
+                        <div class="table-controls">
+                            <input type="text" class="search-box" placeholder="Cari kelas..." id="searchInputKelas" onkeyup="searchClasses()">
+                            <button class="btn-primary" onclick="addClass()">
+                                <i class="fas fa-plus"></i>
+                                Tambah Kelas
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Nama Kelas</th>
+                                    <th>Jumlah Siswa</th>
+                                    <th>Nama Wali Kelas</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="classesTableBody">
+                                <!-- Data akan diisi oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="pagination" id="paginationKelas">
+                        <!-- Pagination akan diisi oleh JavaScript -->
+                    </div>
+                    
+                    <div class="table-info" id="tableInfoKelas">
+                        <!-- Info tabel akan diisi oleh JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jurusan Page -->
+            <div id="jurusan" class="page-content">
+                <div class="table-container">
+                    <div class="table-header">
+                        <h2 class="table-title">Data Jurusan</h2>
+                        <button class="btn-primary" onclick="addJurusan()">
+                            <i class="fas fa-plus"></i>
+                            Tambah Jurusan
+                        </button>
+                    </div>
+                    
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Nama Jurusan</th>
+                                    <th>Kode Jurusan</th>
+                                    <th>Jumlah Kelas</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="jurusanTableBody">
+                                <tr>
+                                    <td>1</td>
+                                    <td>Rekayasa Perangkat Lunak</td>
+                                    <td>RPL</td>
+                                    <td>6 kelas</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn-edit" onclick="editJurusan(1)">
+                                                <i class="fas fa-edit"></i> Edit
+                                            </button>
+                                            <button class="btn-delete" onclick="deleteJurusan(1)">
+                                                <i class="fas fa-trash"></i> Hapus
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>Teknik Komputer Jaringan</td>
+                                    <td>TKJ</td>
+                                    <td>4 kelas</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn-edit" onclick="editJurusan(2)">
+                                                <i class="fas fa-edit"></i> Edit
+                                            </button>
+                                            <button class="btn-delete" onclick="deleteJurusan(2)">
+                                                <i class="fas fa-trash"></i> Hapus
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>Multimedia</td>
+                                    <td>MM</td>
+                                    <td>3 kelas</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn-edit" onclick="editJurusan(3)">
+                                                <i class="fas fa-edit"></i> Edit
+                                            </button>
+                                            <button class="btn-delete" onclick="deleteJurusan(3)">
+                                                <i class="fas fa-trash"></i> Hapus
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>4</td>
+                                    <td>Teknik Kendaraan Ringan</td>
+                                    <td>TKR</td>
+                                    <td>1 kelas</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn-edit" onclick="editJurusan(4)">
+                                                <i class="fas fa-edit"></i> Edit
+                                            </button>
+                                            <button class="btn-delete" onclick="deleteJurusan(4)">
+                                                <i class="fas fa-trash"></i> Hapus
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>5</td>
+                                    <td>Akuntansi Keuangan Lembaga</td>
+                                    <td>AKL</td>
+                                    <td>1 kelas</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn-edit" onclick="editJurusan(5)">
+                                                <i class="fas fa-edit"></i> Edit
+                                            </button>
+                                            <button class="btn-delete" onclick="deleteJurusan(5)">
+                                                <i class="fas fa-trash"></i> Hapus
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Laporan Page -->
+            <div id="laporan" class="page-content">
+                <div class="welcome-section">
+                    <h1>Laporan Harian</h1>
+                    <p id="currentDate">Kegiatan Hari Ini</p>
+                </div>
+
+                <div class="report-grid">
+                    <div class="report-card">
+                        <div class="report-header">
+                            <h3><i class="fas fa-calendar-check"></i> Kehadiran Siswa</h3>
+                        </div>
+                        <div class="report-content">
+                            <div class="report-stat">
+                                <span class="stat-number success">95</span>
+                                <span class="stat-label">Hadir</span>
+                            </div>
+                            <div class="report-stat">
+                                <span class="stat-number warning">3</span>
+                                <span class="stat-label">Izin</span>
+                            </div>
+                            <div class="report-stat">
+                                <span class="stat-number danger">2</span>
+                                <span class="stat-label">Sakit</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="report-card">
+                        <div class="report-header">
+                            <h3><i class="fas fa-book-open"></i> Kegiatan Pembelajaran</h3>
+                        </div>
+                        <div class="report-content">
+                            <ul class="activity-list">
+                                <li><span class="time">08:00</span> Upacara Bendera</li>
+                                <li><span class="time">08:30</span> Mata Pelajaran: Matematika</li>
+                                <li><span class="time">10:00</span> Istirahat</li>
+                                <li><span class="time">10:15</span> Mata Pelajaran: Bahasa Indonesia</li>
+                                <li><span class="time">12:00</span> Istirahat Siang</li>
+                                <li><span class="time">13:00</span> Mata Pelajaran: Pemrograman Web</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="report-card">
+                        <div class="report-header">
+                            <h3><i class="fas fa-exclamation-triangle"></i> Catatan Penting</h3>
+                        </div>
+                        <div class="report-content">
+                            <ul class="notes-list">
+                                <li class="note-item">
+                                    <i class="fas fa-info-circle info"></i>
+                                    <span>Rapat guru dijadwalkan pukul 14:00</span>
+                                </li>
+                                <li class="note-item">
+                                    <i class="fas fa-warning warning"></i>
+                                    <span>Pemeliharaan server pada pukul 16:00</span>
+                                </li>
+                                <li class="note-item">
+                                    <i class="fas fa-check-circle success"></i>
+                                    <span>Laporan bulanan telah diselesaikan</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="report-card">
+                        <div class="report-header">
+                            <h3><i class="fas fa-chart-pie"></i> Ringkasan Hari Ini</h3>
+                        </div>
+                        <div class="report-content">
+                            <div class="summary-grid">
+                                <div class="summary-item">
+                                    <i class="fas fa-users"></i>
+                                    <div>
+                                        <h4>15</h4>
+                                        <p>Kelas Aktif</p>
+                                    </div>
+                                </div>
+                                <div class="summary-item">
+                                    <i class="fas fa-chalkboard-teacher"></i>
+                                    <div>
+                                        <h4>25</h4>
+                                        <p>Guru Hadir</p>
+                                    </div>
+                                </div>
+                                <div class="summary-item">
+                                    <i class="fas fa-tasks"></i>
+                                    <div>
+                                        <h4>8</h4>
+                                        <p>Tugas Terkumpul</p>
+                                    </div>
+                                </div>
+                                <div class="summary-item">
+                                    <i class="fas fa-trophy"></i>
+                                    <div>
+                                        <h4>3</h4>
+                                        <p>Prestasi Baru</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 Dashboard CRUD - Kelompok 6. All rights reserved. | Sistem Manajemen Sekolah Modern</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
